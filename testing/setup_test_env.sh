@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 TEST_DIR="$SCRIPT_DIR/testing/test_env"
 SAMPLE_DIR="$TEST_DIR/sample_files"
 
-mkdir -p "$SAMPLE_DIR" "$SCRIPT_DIR/reports"
+mkdir -p "$SAMPLE_DIR"
 
 cat > "$TEST_DIR/sample_server.log" << 'LOGEOF'
 2026-12-14 09:00:01 INFO Server started successfully

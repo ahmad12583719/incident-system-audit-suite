@@ -1,55 +1,55 @@
 # Incident & System Audit Suite
 
-A simple, modular Bash application for basic Linux system and security auditing. It is designed as a five-student university project and uses beginner to slightly-above-beginner Bash concepts.
+A modular Bash command-line utility for lightweight Linux system and security auditing. The suite combines log analysis, file-integrity checks, resource monitoring, process inspection, and report generation behind one simple controller.
 
-The program has one main file in the repository root, five modules in a separate `modules/` section, and all safe demonstration files in a separate `testing/` section.
+The project is intentionally implemented with standard Bash and common Linux utilities. It has no external runtime dependencies, database, or framework.
+
+## Features
+
+- Interactive menu and non-interactive CLI modes
+- Five focused audit modules
+- Shared validation and display helpers in the main controller
+- Log pattern detection for errors and unauthorized activity
+- Expected-file, suspicious-extension, and permission checks
+- Disk and memory monitoring with repeated samples
+- CPU process listing and zombie-process detection
+- Optional process search with confirmation before termination
+- Timestamped report and error-log export
+- `SIGINT` handling for a clean Ctrl+C exit
+- Bash tracing support through `--debug`
+- Safe sample environment for demonstrations and development
 
 ## Repository layout
 
 ```text
 incident-system-audit-suite/
-├── audit_suite.sh                 # Main program to run
-├── README.md                      # This guide
-├── VIVA_GUIDE.md                  # Presentation and viva preparation
-├── PROJECT_MANIFEST.txt
+├── audit_suite.sh
+├── README.md
 ├── modules/
 │   ├── module_log_analyzer.sh
 │   ├── module_file_checker.sh
 │   ├── module_resource_monitor.sh
 │   ├── module_process_checker.sh
 │   └── module_report_exporter.sh
-├── testing/
-│   ├── setup_test_env.sh          # Creates safe sample data
-│   └── test_env/
-│       ├── sample_server.log
-│       └── sample_files/
-└── reports/                       # Generated reports appear here
+└── testing/
+    ├── setup_test_env.sh
+    └── test_env/
+        ├── sample_server.log
+        └── sample_files/
 ```
 
-## What the project does
-
-The main script provides a command-line interface. It loads the five module files with `source`, displays a menu, and calls the selected module function.
-
-- **Module 1:** Counts log lines, `ERROR` entries, and unauthorized entries.
-- **Module 2:** Checks expected files, suspicious extensions, and permissions.
-- **Module 3:** Checks disk usage, memory, and timed resource samples.
-- **Module 4:** Shows top CPU processes and checks for zombies.
-- **Module 5:** Runs the audit modules and saves a timestamped report and error log.
-
-The program only reads the sample data by default. Process termination is optional and requires a separate confirmation.
+The main controller is kept at the repository root. Module implementations are grouped under `modules/`. Safe sample data and its setup script are grouped under `testing/`. The `reports/` directory is deliberately not stored in the repository; it is created automatically when a report is generated.
 
 ## Requirements
 
-- Linux, such as Ubuntu or Kali Linux
+- Linux: Ubuntu, Kali Linux, or another standard Linux distribution
 - Bash 4 or newer
 - Standard utilities: `grep`, `awk`, `sed`, `sort`, `uniq`, `wc`, `head`, `tail`, `df`, `free`, `ps`, `pgrep`, and `kill`
-- Git, if cloning this repository
+- Git for cloning and version control
 
-No Python package, database, or external framework is required.
+## Installation
 
-## Installation from GitHub
-
-Clone the repository and enter its directory:
+Clone the repository and enter the project directory:
 
 ```bash
 git clone https://github.com/ahmad12583719/incident-system-audit-suite.git
@@ -62,32 +62,25 @@ Make the scripts executable:
 chmod +x audit_suite.sh modules/*.sh testing/setup_test_env.sh
 ```
 
-Create the safe testing data:
+Create the safe sample environment:
 
 ```bash
 ./testing/setup_test_env.sh
 ```
 
-The setup script creates:
+The setup script creates a sample server log and a sample directory containing expected files, a duplicate CSV row, harmless `.exe` and `.bat` examples, and an executable shell script. The expected `backup.tar.gz` file is intentionally absent so the integrity module has a visible finding.
 
-- `testing/test_env/sample_server.log`
-- `testing/test_env/sample_files/config.conf`
-- `testing/test_env/sample_files/users_data.csv`
-- `testing/test_env/sample_files/README.txt`
-- A harmless `.exe` sample
-- A harmless `.bat` sample
-- An executable sample shell script
-- An intentionally missing `backup.tar.gz` file for the integrity demonstration
+## Usage
 
-## Daily use
+### Interactive mode
 
-From the repository root, start the interactive menu:
+Start the main controller from the repository root:
 
 ```bash
 ./audit_suite.sh
 ```
 
-The menu options are:
+The menu provides these actions:
 
 ```text
 1. Log analyzer
@@ -102,9 +95,17 @@ H. Help
 0. Exit
 ```
 
-### Run one module
+The menu uses the sample directory and sample log by default. Select `C` to provide another directory and log file that you are authorized to inspect.
 
-Use the menu or run a module directly:
+### Command-line mode
+
+Run the complete workflow:
+
+```bash
+./audit_suite.sh --auto
+```
+
+Run a single module using the default sample paths:
 
 ```bash
 ./audit_suite.sh --module 1
@@ -114,91 +115,108 @@ Use the menu or run a module directly:
 ./audit_suite.sh --module 5
 ```
 
-### Run the complete audit
+Provide custom paths when needed:
 
 ```bash
-./audit_suite.sh --auto
-```
-
-This runs the five stages in order and displays progress from `0/5` to `5/5`. A report and error log are saved under `reports/`.
-
-### Use different files or directories
-
-Start the menu and choose `C`, then enter the target directory and log-file path. The paths can point to another test folder or to files you are authorized to audit.
-
-The direct CLI form also accepts paths for some modules:
-
-```bash
-./audit_suite.sh --module 2 /path/to/directory /path/to/log
 ./audit_suite.sh --module 1 /path/to/directory /path/to/log
+./audit_suite.sh --module 2 /path/to/directory /path/to/log
+./audit_suite.sh --module 5 /path/to/directory /path/to/log
 ```
 
-### Debugging
+The module number selects the operation. Module 1 and Module 5 use the log-file argument; Module 2 and Module 3 use the directory argument. Module 4 inspects the current process table.
 
-To see each Bash command as it runs:
+### Debug mode
+
+Enable Bash command tracing while using the interactive controller or CLI:
 
 ```bash
 ./audit_suite.sh --debug
+./audit_suite.sh --debug --module 1
+```
+
+Equivalent direct tracing is also available:
+
+```bash
 bash -x ./audit_suite.sh --module 1
 ```
 
-Use this when explaining variable values, functions, `case`, loops, or path problems during development.
-
-## Testing before submission
-
-Run these commands before a demo or submission:
-
-```bash
-bash -n audit_suite.sh modules/*.sh testing/setup_test_env.sh
-./testing/setup_test_env.sh
-./audit_suite.sh --module 1
-./audit_suite.sh --module 2
-./audit_suite.sh --auto
-```
-
-Expected sample findings include three `ERROR` entries, three unauthorized entries, one missing expected file, suspicious `.exe` and `.bat` names, and one executable sample script.
-
 ## Reports
 
-Generated files are stored in `reports/`:
+Reports are generated only when Module 5 or the complete audit is run. The exporter creates the `reports/` directory at runtime and writes:
 
 ```text
 reports/audit_report_YYYYMMDD_HHMMSS.txt
 reports/audit_errors_YYYYMMDD_HHMMSS.log
 ```
 
-The report contains the combined output from the modules. The error log stores errors separately using shell redirection.
+The report contains the combined output of the audit modules and a final summary. The error log receives error output separately through shell redirection. Generated reports are ignored by Git and should be reviewed or archived according to the operator's requirements.
 
-## Team responsibilities
+## Module responsibilities
 
-| Member | File | Main Bash concepts |
-|---|---|---|
-| 1 | `modules/module_log_analyzer.sh` | `grep`, `wc`, `awk`, `sort`, `uniq` |
-| 2 | `modules/module_file_checker.sh` | Arrays, `for`, wildcards, `-f`, `-r`, `-w`, `-x` |
-| 3 | `modules/module_resource_monitor.sh` | `df`, `free`, `awk`, `sed`, `while`, `sleep` |
-| 4 | `modules/module_process_checker.sh` | `ps`, `awk`, `pgrep`, `kill`, `$?` |
-| 5 | `modules/module_report_exporter.sh` | Redirection, timestamps, summaries, report files |
+### Module 1 — Log analyzer
 
-The main integration work is in `audit_suite.sh`: functions, `source`, `case`, menu input, CLI arguments, progress, and `trap` for Ctrl+C.
+File: `modules/module_log_analyzer.sh`
 
-## Safety notes
+Checks that the selected log is a readable file, counts total lines, finds `ERROR` entries, searches for `unauthorized` case-insensitively, and displays recurring log entries.
 
-Only audit files and directories you are authorized to inspect. The default demonstration uses files under `testing/test_env/`. Module 4 does not terminate a process unless a process name is supplied and the user confirms with `y`.
+### Module 2 — File and directory checker
 
-## Troubleshooting
+File: `modules/module_file_checker.sh`
 
-**Permission denied:** Run `chmod +x audit_suite.sh modules/*.sh testing/setup_test_env.sh`.
+Compares an array of expected filenames against a target directory, scans wildcard patterns such as `*.exe` and `*.bat`, identifies executable files, and reports read, write, and execute permissions.
 
-**Sample files missing:** Run `./testing/setup_test_env.sh` from the repository root.
+### Module 3 — Resource monitor
 
-**Menu paths are wrong:** Start the program from the repository root, or use option `C` to set paths manually.
+File: `modules/module_resource_monitor.sh`
 
-**A command is missing:** Install the standard Linux utility named in the error message using your distribution's package manager.
+Reads filesystem usage with `df`, parses the percentage with `awk` and `sed`, compares it to an 80 percent threshold, displays memory information with `free -m`, and performs timed samples.
 
-## Viva explanation
+### Module 4 — Process checker
 
-A simple explanation is:
+File: `modules/module_process_checker.sh`
 
-> The main script is the controller. It defines shared helper functions, loads five module libraries using `source`, and uses a menu to call one module at a time. Each module performs one focused Linux audit task. This keeps the project easy to test, divide among five students, and explain during a viva.
+Displays the five highest CPU processes, searches for zombie processes using `ps` and `awk`, and optionally searches for a named process with `pgrep`. Termination requires explicit confirmation.
 
-See [VIVA_GUIDE.md](VIVA_GUIDE.md) for questions, answers, and a live demonstration checklist.
+### Module 5 — Report exporter
+
+File: `modules/module_report_exporter.sh`
+
+Runs the audit modules inside a redirected output block, creates timestamped report paths, separates errors, and writes a summary of important findings.
+
+## Development and verification
+
+Run shell syntax checks:
+
+```bash
+bash -n audit_suite.sh modules/*.sh testing/setup_test_env.sh
+```
+
+Rebuild the sample environment:
+
+```bash
+./testing/setup_test_env.sh
+```
+
+Run representative checks:
+
+```bash
+./audit_suite.sh --module 1
+./audit_suite.sh --module 2
+./audit_suite.sh --auto
+```
+
+The sample data should produce three `ERROR` entries, three unauthorized entries, one missing expected file, suspicious extension findings, and an executable sample script.
+
+## Security and operational notes
+
+Use the suite only on systems, directories, and log files for which you have authorization. The supplied testing environment is safe and self-contained. The process module is read-only unless a process name is provided and the user confirms termination with `y`. Review generated reports for sensitive information before sharing them.
+
+## Exit behavior
+
+- `0`: Successful execution
+- `1`: Invalid arguments or an input validation failure
+- `130`: User interrupted the program with Ctrl+C
+
+## License
+
+No license has been selected for this academic project yet. Add an appropriate license file before distributing the repository publicly.
