@@ -3,7 +3,8 @@
 
 run_file_checker() {
     local target_dir="$1"
-    local expected_files=("config.conf" "users_data.csv" "README.txt" "backup.tar.gz")
+    # Change this list to match the files expected in the directory being audited.
+    local expected_files=("README.md" "config.conf" "access.log" "backup.tar.gz")
     local expected_file
     local item
     local permissions

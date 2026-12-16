@@ -212,6 +212,14 @@ The file checker:
 - Uses wildcards such as `*.exe` and `*.bat`
 - Checks read, write, and execute permissions with `-r`, `-w`, and `-x`
 
+The default expected-file list is generic for everyday project and server folders:
+
+```bash
+expected_files=("README.md" "config.conf" "access.log" "backup.tar.gz")
+```
+
+Edit this one array in `modules/module_file_checker.sh` when a particular application has different required files. The rest of the module does not need to change.
+
 Example:
 
 ```bash
