@@ -3,8 +3,9 @@
 # This file provides the menu and loads the five module libraries.
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TARGET_DIR="$SCRIPT_DIR/testing/test_env/sample_files"
-LOG_FILE="$SCRIPT_DIR/testing/test_env/sample_server.log"
+# Default paths can be changed from the menu with option C or supplied on the CLI.
+TARGET_DIR="$SCRIPT_DIR"
+LOG_FILE="/var/log/syslog"
 REPORT_DIR="$SCRIPT_DIR/reports"
 
 # Simple shared helper functions used by all modules.
@@ -210,16 +211,23 @@ main() {
         if [ "$argument" = "--debug" ]; then debug=1; fi
     done
     if [ "$debug" -eq 1 ]; then set -x; fi
+    if [ "${1:-}" = "--debug" ]; then shift; fi
 
     case "${1:-}" in
-        --auto) run_complete_audit ;;
+        --auto)
+            if [ -n "${2:-}" ]; then TARGET_DIR="$2"; fi
+            if [ -n "${3:-}" ]; then LOG_FILE="$3"; fi
+            run_complete_audit
+            ;;
         --module)
+            if [ -n "${3:-}" ]; then TARGET_DIR="$3"; fi
+            if [ -n "${4:-}" ]; then LOG_FILE="$4"; fi
             case "$2" in
-                1) run_log_analyzer "${4:-$LOG_FILE}" ;;
-                2) run_file_checker "${3:-$TARGET_DIR}" ;;
-                3) run_resource_monitor "${3:-$TARGET_DIR}" 2 ;;
+                1) run_log_analyzer "$LOG_FILE" ;;
+                2) run_file_checker "$TARGET_DIR" ;;
+                3) run_resource_monitor "$TARGET_DIR" 2 ;;
                 4) run_process_checker ;;
-                5) run_report_exporter "${3:-$TARGET_DIR}" "${4:-$LOG_FILE}" "$REPORT_DIR" ;;
+                5) run_report_exporter "$TARGET_DIR" "$LOG_FILE" "$REPORT_DIR" ;;
                 *) echo "Use --module with a number from 1 to 5."; return 1 ;;
             esac
             ;;
