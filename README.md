@@ -20,7 +20,7 @@ incident-system-audit-suite/
 └── reports/                    # Created only when a report is generated
 ```
 
-`audit_suite.sh` is the only file the user runs directly. The five files in `modules/` are loaded with Bash `source` and provide the audit functions. The `reports/` directory is not stored in the repository; Module 5 creates it automatically when needed.
+`audit_suite.sh` is the only file the user runs directly. The five files in `modules/` are loaded with Bash `source` and provide the audit functions. The `reports/` directory is not stored in the repository; Module 5 creates it automatically when needed. Interactive path settings are saved outside the repository under `~/.config/incident-audit-suite/config.conf`.
 
 ## Requirements
 
@@ -51,7 +51,7 @@ Confirm the files are present:
 ls -l audit_suite.sh modules/
 ```
 
-The project is now ready to use. No package installation, database, configuration file, or separate service is required.
+The project is now ready to use. No package installation, database, or separate service is required. The first interactive run asks for a target directory and a readable log file, then saves those paths for later runs. The saved configuration belongs to the current user and is not uploaded to GitHub.
 
 ## How the program works
 
@@ -60,9 +60,10 @@ The controller performs these steps:
 1. Defines shared helper functions such as file checks, directory checks, headers, status values, and progress messages.
 2. Loads the five modules with `source`.
 3. Uses either the interactive menu or command-line arguments.
-4. Passes the selected directory and log path to the appropriate module.
-5. Handles Ctrl+C with a `SIGINT` trap.
-6. Creates timestamped report files only when reporting is requested.
+4. Loads saved paths from the user's configuration file, or asks for valid paths on the first interactive run.
+5. Passes the selected directory and log path to the appropriate module.
+6. Handles Ctrl+C with a `SIGINT` trap.
+7. Creates timestamped report files only when reporting is requested.
 
 Every module has one main function:
 
@@ -84,14 +85,22 @@ Run the program without arguments:
 ./audit_suite.sh
 ```
 
-The controller starts with these default paths:
+The controller starts with saved paths when they exist. On the first interactive run, it asks for:
 
 ```text
-Target directory: the project directory
-Log file:         /var/log/syslog
+Target directory: a directory you want to inspect
+Log file:         a readable Linux log file
 ```
 
-Use menu option `C` to provide paths that exist on your system. This is useful when your distribution uses another log location, such as `/var/log/auth.log` or a project-specific application log.
+The values are saved in `~/.config/incident-audit-suite/config.conf`. Later interactive runs reuse them without asking again. Use menu option `C` to change and save them. If a saved path is deleted or becomes unreadable, the program asks for a replacement.
+
+To discover a readable log on many Linux systems, run:
+
+```bash
+find /var/log -maxdepth 1 -type f -readable | head -n 1
+```
+
+Common choices include `/var/log/syslog` and `/var/log/auth.log`, but the correct path depends on the Linux distribution.
 
 Interactive menu:
 
@@ -122,7 +131,7 @@ Use custom paths:
 ./audit_suite.sh --auto /var/www /var/log/syslog
 ```
 
-The first argument after `--auto` is the target directory. The second is the log file. The program displays progress from `0/5` to `5/5` and then creates the report files.
+The first argument after `--auto` is the target directory. The second is the log file. Explicit command-line paths override saved paths for that run. The program displays progress from `0/5` to `5/5` and then creates the report files.
 
 ### 3. Single-module mode
 
@@ -207,18 +216,21 @@ Example:
 The file checker:
 
 - Checks the target with `-d`
-- Stores expected filenames in an indexed Bash array
+- Checks a small baseline list of common project files: `README.md` and `.gitignore`
+- Scans for common Python, JavaScript, web, configuration, log, JSON, YAML, and archive file types
 - Uses a `for` loop to compare expected files with actual files
 - Uses wildcards such as `*.exe` and `*.bat`
 - Checks read, write, and execute permissions with `-r`, `-w`, and `-x`
 
-The default expected-file list is generic for everyday project and server folders:
+The baseline expected-file list is intentionally small:
 
 ```bash
-expected_files=("README.md" "config.conf" "access.log" "backup.tar.gz")
+expected_files=("README.md" ".gitignore")
 ```
 
-Edit this one array in `modules/module_file_checker.sh` when a particular application has different required files. The rest of the module does not need to change.
+These names are reported as present or missing. They are not mandatory for every type of directory. The module also scans common patterns such as `*.py`, `*.html`, `*.conf`, `*.log`, `*.tar.gz`, and `*.zip`. This allows one module to inspect Python projects, web projects, and general folders without pretending that every project has the same required files.
+
+For a stricter application-specific audit, edit the `expected_files` array in `modules/module_file_checker.sh`. The rest of the module does not need to change.
 
 Example:
 
@@ -290,6 +302,12 @@ cd incident-system-audit-suite
 ./audit_suite.sh --auto /var/www /var/log/syslog
 ```
 
+After an interactive run has saved paths, this shorter command also works:
+
+```bash
+./audit_suite.sh --auto
+```
+
 Then inspect the newest report:
 
 ```bash
@@ -328,7 +346,7 @@ cat "$latest_report"
 ./audit_suite.sh
 ```
 
-Choose `C` once to set the correct directory and log file. Then use options `1` through `5` as needed. Choose `A` when a complete report is required.
+On the first interactive run, enter the directory and readable log file when asked. The program saves them under `~/.config/incident-audit-suite/config.conf`. Later runs reuse them. Choose `C` to change and save the paths. Then use options `1` through `5` as needed. Choose `A` when a complete report is required.
 
 ## Shell concepts used
 
@@ -368,7 +386,7 @@ Review reports before sharing them because logs may contain usernames, IP addres
 chmod +x audit_suite.sh modules/*.sh
 ```
 
-**The default log does not exist:** Start the interactive menu, choose `C`, and enter an existing log file such as `/var/log/auth.log`, or provide a custom path on the CLI.
+**The log path is missing or unreadable:** Start the interactive menu and enter a readable log path when prompted, choose `C` to change it later, or provide a custom path on the CLI. You can list readable choices with `find /var/log -maxdepth 1 -type f -readable | head -n 1`.
 
 **A log cannot be read:** Confirm the file exists and that your user has read permission. Use `ls -l /path/to/log` to inspect permissions.
 

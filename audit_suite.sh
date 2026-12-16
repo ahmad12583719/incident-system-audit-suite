@@ -3,10 +3,66 @@
 # This file provides the menu and loads the five module libraries.
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-# Default paths can be changed from the menu with option C or supplied on the CLI.
+# Paths can be saved for interactive use and overridden on the CLI.
 TARGET_DIR="$SCRIPT_DIR"
 LOG_FILE="/var/log/syslog"
 REPORT_DIR="$SCRIPT_DIR/reports"
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/incident-audit-suite"
+CONFIG_FILE="$CONFIG_DIR/config.conf"
+
+load_saved_config() {
+    if [ -f "$CONFIG_FILE" ]; then
+        # This file is created by the suite and stores only the two audit paths.
+        # shellcheck disable=SC1090
+        source "$CONFIG_FILE"
+    fi
+}
+
+save_path_config() {
+    mkdir -p "$CONFIG_DIR"
+    {
+        printf 'TARGET_DIR=%q\n' "$TARGET_DIR"
+        printf 'LOG_FILE=%q\n' "$LOG_FILE"
+    } > "$CONFIG_FILE"
+}
+
+configure_paths_if_needed() {
+    local new_directory
+    local new_log
+    local first_run=0
+
+    if [ -f "$CONFIG_FILE" ] && [ -d "$TARGET_DIR" ] && [ -f "$LOG_FILE" ] && [ -r "$LOG_FILE" ]; then
+        return 0
+    fi
+
+    if [ ! -f "$CONFIG_FILE" ]; then
+        first_run=1
+    fi
+
+    echo
+    echo "First-time setup: choose the directory and log file to audit."
+    echo "These values will be saved for your next interactive run."
+
+    while [ "$first_run" -eq 1 ] || [ ! -d "$TARGET_DIR" ]; do
+        read -r -p "Target directory [$TARGET_DIR]: " new_directory
+        if [ -n "$new_directory" ]; then TARGET_DIR="$new_directory"; fi
+        if [ ! -d "$TARGET_DIR" ]; then
+            log_message "WARN" "That directory does not exist. Please try again."
+        fi
+        first_run=0
+    done
+
+    while [ ! -f "$LOG_FILE" ] || [ ! -r "$LOG_FILE" ]; do
+        read -r -p "Readable log file [$LOG_FILE]: " new_log
+        if [ -n "$new_log" ]; then LOG_FILE="$new_log"; fi
+        if [ ! -f "$LOG_FILE" ] || [ ! -r "$LOG_FILE" ]; then
+            log_message "WARN" "That log file is missing or not readable. Please try again."
+        fi
+    done
+
+    save_path_config
+    echo "Saved audit paths to: $CONFIG_FILE"
+}
 
 # Simple shared helper functions used by all modules.
 log_message() {
@@ -40,6 +96,7 @@ print_banner() {
     echo "============================================================"
     echo "Target directory: $TARGET_DIR"
     echo "Log file:         $LOG_FILE"
+    echo "Saved config:     $CONFIG_FILE"
     echo "============================================================"
 }
 
@@ -120,7 +177,8 @@ show_help() {
     echo
     echo "Choose 1 to 5 to run one module."
     echo "Choose A to run all modules and create a report."
-    echo "Choose C to change the directory and log file."
+    echo "Choose C to change and save the directory and log file."
+    echo "The first interactive run asks for paths and saves them for later runs."
     echo "Choose R to reset the status display."
     echo "Press Ctrl+C to exit safely."
 }
@@ -135,6 +193,8 @@ interactive_menu() {
     STATUS_3="READY"
     STATUS_4="READY"
     STATUS_5="READY"
+
+    configure_paths_if_needed
 
     while true; do
         show_menu
@@ -171,6 +231,12 @@ interactive_menu() {
                 if [ -n "$new_directory" ]; then TARGET_DIR="$new_directory"; fi
                 read -r -p "Log file [$LOG_FILE]: " new_log
                 if [ -n "$new_log" ]; then LOG_FILE="$new_log"; fi
+                if [ -d "$TARGET_DIR" ] && [ -f "$LOG_FILE" ] && [ -r "$LOG_FILE" ]; then
+                    save_path_config
+                    echo "Audit paths saved."
+                else
+                    log_message "WARN" "Paths were not saved because the directory or log file is invalid."
+                fi
                 ;;
             R|r)
                 STATUS_1="READY"; STATUS_2="READY"; STATUS_3="READY"; STATUS_4="READY"; STATUS_5="READY"
@@ -197,6 +263,8 @@ handle_interrupt() {
     exit 130
 }
 trap handle_interrupt SIGINT
+
+load_saved_config
 
 source "$SCRIPT_DIR/modules/module_log_analyzer.sh"
 source "$SCRIPT_DIR/modules/module_file_checker.sh"

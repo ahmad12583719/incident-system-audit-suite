@@ -3,11 +3,15 @@
 
 run_file_checker() {
     local target_dir="$1"
-    # Change this list to match the files expected in the directory being audited.
-    local expected_files=("README.md" "config.conf" "access.log" "backup.tar.gz")
+    # These are common baseline files, not mandatory files for every project.
+    # Add application-specific names here when a stricter checklist is needed.
+    local expected_files=("README.md" ".gitignore")
+    local common_patterns=("*.py" "*.js" "*.html" "*.php" "*.conf" "*.yaml" "*.yml" "*.json" "*.log" "*.tar.gz" "*.zip")
     local expected_file
+    local pattern
     local item
     local permissions
+    local pattern_found
 
     module_header "2" "FILE AND DIRECTORY INTEGRITY"
     if ! check_directory "$target_dir"; then
@@ -21,6 +25,21 @@ run_file_checker() {
             echo "[PRESENT] $expected_file"
         else
             echo "[MISSING] $expected_file"
+        fi
+    done
+
+    echo
+    echo "Common project file types detected:"
+    for pattern in "${common_patterns[@]}"; do
+        pattern_found=0
+        for item in "$target_dir"/$pattern; do
+            if [ -f "$item" ]; then
+                echo "[FOUND] $(basename "$item")"
+                pattern_found=1
+            fi
+        done
+        if [ "$pattern_found" -eq 0 ]; then
+            echo "[NONE] $pattern"
         fi
     done
 
