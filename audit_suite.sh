@@ -3,7 +3,7 @@
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 TARGET_DIR="$SCRIPT_DIR"
-LOG_FILE="/var/log/syslog"
+LOG_FILE=""
 REPORT_DIR="$SCRIPT_DIR/reports"
 
 log_message() {
@@ -47,7 +47,7 @@ show_banner() {
     echo "          INCIDENT & SYSTEM AUDIT SUITE"
     echo "============================================================"
     echo "Target directory: $TARGET_DIR"
-    echo "Log file:         $LOG_FILE"
+    echo "Log file:         ${LOG_FILE:-not set; enter one when prompted}"
     echo "============================================================"
 }
 
@@ -101,8 +101,12 @@ get_interactive_paths() {
         return 1
     fi
 
-    read -r -p "Readable log file [$LOG_FILE]: " answer
+    read -r -p "Readable log file: " answer
     [ -n "$answer" ] && LOG_FILE="$answer"
+    if [ -z "$LOG_FILE" ]; then
+        log_message "ERROR" "A readable log file path is required."
+        return 1
+    fi
     check_file "$LOG_FILE"
 }
 

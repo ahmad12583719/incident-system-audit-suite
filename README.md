@@ -20,7 +20,7 @@ incident-system-audit-suite/
 └── reports/                    # Created only when a report is generated
 ```
 
-`audit_suite.sh` is the only file the user runs directly. The five files in `modules/` are loaded with Bash `source` and provide the audit functions. The `reports/` directory is not stored in the repository; Module 5 creates it automatically when needed. Interactive mode asks for the target directory and readable log file each time. CLI mode accepts both paths directly.
+`audit_suite.sh` is the only file the user runs directly. The five files in `modules/` are loaded with Bash `source` and provide the audit functions. The `reports/` directory is not stored in the repository; Module 5 creates it automatically when needed. Interactive mode asks for the target directory and a readable log file each time. There is no hardcoded log path because Linux distributions use different log names and locations. CLI mode accepts both paths directly.
 
 ## Requirements
 
@@ -89,7 +89,7 @@ The program asks for:
 
 ```text
 Target directory: a directory you want to inspect
-Readable log file: a readable Linux log file
+Readable log file: enter the full path of a readable Linux log file
 ```
 
 These values are used for the current run. Enter them again the next time you start interactive mode.
@@ -127,10 +127,10 @@ Run all five modules in order:
 Use custom paths:
 
 ```bash
-./audit_suite.sh --auto /var/www /var/log/syslog
+./audit_suite.sh --auto /var/www /path/to/readable-log
 ```
 
-The first argument after `--auto` is the target directory. The second is the log file. These paths are used for that run. The program displays progress from `0/5` to `5/5` and then creates the report files.
+The first argument after `--auto` is the target directory. The second is the log file. These paths are used for that run. Replace the example log path with a path that exists on your system. The program displays progress from `0/5` to `5/5` and then creates the report files.
 
 ### 3. Single-module mode
 
@@ -147,10 +147,10 @@ Run a module with the default paths:
 Run a module with custom paths:
 
 ```bash
-./audit_suite.sh --module 1 /var/log /var/log/syslog
-./audit_suite.sh --module 2 /var/www /var/log/syslog
-./audit_suite.sh --module 3 /var /var/log/syslog
-./audit_suite.sh --module 5 /var/www /var/log/syslog
+./audit_suite.sh --module 1 /var/log /path/to/readable-log
+./audit_suite.sh --module 2 /var/www /path/to/readable-log
+./audit_suite.sh --module 3 /var /path/to/readable-log
+./audit_suite.sh --module 5 /var/www /path/to/readable-log
 ```
 
 The module number means:
@@ -180,13 +180,13 @@ Enable Bash tracing with the `--debug` flag:
 
 ```bash
 ./audit_suite.sh --debug
-./audit_suite.sh --debug --module 1 /var/log /var/log/syslog
+./audit_suite.sh --debug --module 1 /var/log /path/to/readable-log
 ```
 
 You can also use Bash directly:
 
 ```bash
-bash -x ./audit_suite.sh --module 1 /var/log /var/log/syslog
+bash -x ./audit_suite.sh --module 1 /var/log /path/to/readable-log
 ```
 
 Debug mode prints commands as Bash executes them. It is useful for understanding variables, function calls, conditions, loops, and path errors.
@@ -207,7 +207,7 @@ The log analyzer:
 Example:
 
 ```bash
-./audit_suite.sh --module 1 /var/log /var/log/syslog
+./audit_suite.sh --module 1 /var/log /path/to/readable-log
 ```
 
 ### Module 2: File and directory checker
@@ -225,7 +225,7 @@ The module intentionally does not require specific filenames. It only scans comm
 Example:
 
 ```bash
-./audit_suite.sh --module 2 /var/www /var/log/syslog
+./audit_suite.sh --module 2 /var/www /path/to/readable-log
 ```
 
 ### Module 3: Resource monitor
@@ -242,7 +242,7 @@ The resource monitor:
 Example:
 
 ```bash
-./audit_suite.sh --module 3 /var /var/log/syslog
+./audit_suite.sh --module 3 /var /path/to/readable-log
 ```
 
 ### Module 4: Process and zombie checker
@@ -289,7 +289,7 @@ Review a server log and its main application directory:
 
 ```bash
 cd incident-system-audit-suite
-./audit_suite.sh --auto /var/www /var/log/syslog
+./audit_suite.sh --auto /var/www /path/to/readable-log
 ```
 
 Then inspect the newest report:
@@ -303,13 +303,13 @@ cat "$latest_report"
 ### Quick log review
 
 ```bash
-./audit_suite.sh --module 1 /var/log /var/log/syslog
+./audit_suite.sh --module 1 /var/log /path/to/readable-log
 ```
 
 ### Quick directory review
 
 ```bash
-./audit_suite.sh --module 2 /var/www /var/log/syslog
+./audit_suite.sh --module 2 /var/www /path/to/readable-log
 ```
 
 ### Resource check
