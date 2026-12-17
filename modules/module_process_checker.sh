@@ -7,8 +7,11 @@ run_process_checker() {
     module_header "4" "PROCESS AND ZOMBIE CHECKER"
     echo "Top five CPU-consuming processes:"
     echo "PID      NAME                  CPU       MEMORY"
-    ps -eo pid=,comm=,%cpu=,%mem= --sort=-%cpu | head -n 5 | \
-        awk '{printf "%-8s %-21s %6s%%   %6s%%\n", $1, $2, $3, $4}'
+    ps -eo pid=,comm=,%cpu=,%mem= --sort=-%cpu | \
+        awk '$2 != "ps" && count < 5 {
+            printf "%-8s %-21s %6s%%   %6s%%\n", $1, $2, $3, $4
+            count++
+        }'
 
     echo
     echo "Zombie processes:"
