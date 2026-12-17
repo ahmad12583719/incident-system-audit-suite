@@ -2,7 +2,7 @@
 # Incident & System Audit Suite - simple controller
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-TARGET_DIR="$SCRIPT_DIR"
+TARGET_DIR=""
 LOG_FILE=""
 REPORT_DIR="$SCRIPT_DIR/reports"
 
@@ -46,7 +46,7 @@ show_banner() {
     echo "============================================================"
     echo "          INCIDENT & SYSTEM AUDIT SUITE"
     echo "============================================================"
-    echo "Target directory: $TARGET_DIR"
+    echo "Target directory: ${TARGET_DIR:-not set; enter one when prompted}"
     echo "Log file:         ${LOG_FILE:-not set; enter one when prompted}"
     echo "============================================================"
 }
@@ -95,8 +95,12 @@ show_operations_guide() {
 get_interactive_paths() {
     local answer
 
-    read -r -p "Target directory [$TARGET_DIR]: " answer
+    read -r -p "Target directory: " answer
     [ -n "$answer" ] && TARGET_DIR="$answer"
+    if [ -z "$TARGET_DIR" ]; then
+        log_message "ERROR" "A target directory path is required."
+        return 1
+    fi
     if ! check_directory "$TARGET_DIR"; then
         return 1
     fi

@@ -20,7 +20,7 @@ incident-system-audit-suite/
 └── reports/                    # Created only when a report is generated
 ```
 
-`audit_suite.sh` is the only file the user runs directly. The five files in `modules/` are loaded with Bash `source` and provide the audit functions. The `reports/` directory is not stored in the repository; Module 5 creates it automatically when needed. Interactive mode asks for the target directory and a readable log file each time. There is no hardcoded log path because Linux distributions use different log names and locations. CLI mode accepts both paths directly.
+`audit_suite.sh` is the only file the user runs directly. The five files in `modules/` are loaded with Bash `source` and provide the audit functions. The `reports/` directory is not stored in the repository; Module 5 creates it automatically when needed. Interactive mode asks for both the target directory and a readable log file each time. There are no hardcoded operational paths because Linux distributions and user projects use different locations. CLI mode accepts both paths directly.
 
 ## Requirements
 
@@ -51,7 +51,7 @@ Confirm the files are present:
 ls -l audit_suite.sh modules/
 ```
 
-The project is now ready to use. No package installation, database, or separate service is required. Interactive mode asks for the target directory and readable log file at startup.
+The project is now ready to use. No package installation, database, or separate service is required. Interactive mode requires the user to enter the target directory and readable log file at startup.
 
 ## How the program works
 
@@ -130,7 +130,7 @@ Use custom paths:
 ./audit_suite.sh --auto /var/www /path/to/readable-log
 ```
 
-The first argument after `--auto` is the target directory. The second is the log file. These paths are used for that run. Replace the example log path with a path that exists on your system. The program displays progress from `0/5` to `5/5` and then creates the report files.
+The first argument after `--auto` is the required target directory. The second is the required log file. These paths are used for that run. Replace the example log path with a path that exists on your system. The program displays progress from `0/5` to `5/5` and then creates the report files.
 
 ### 3. Single-module mode
 
@@ -330,7 +330,7 @@ cat "$latest_report"
 ./audit_suite.sh
 ```
 
-Interactive mode asks for the target directory and readable log file at startup. Then use options `1` through `5` as needed. Choose `G` for the operations guide, `H` for short help, or `A` when a complete report is required. After each operation, press Enter to return to the menu.
+Interactive mode requires the user to enter the target directory and readable log file at startup. Then use options `1` through `5` as needed. Choose `G` for the operations guide, `H` for short help, or `A` when a complete report is required. After each operation, press Enter to return to the menu.
 
 ## Shell concepts used
 
