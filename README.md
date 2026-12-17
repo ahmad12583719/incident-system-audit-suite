@@ -267,9 +267,11 @@ The report exporter:
 - Creates `reports/` using `mkdir -p` when it is needed
 - Creates a timestamp using `date`
 - Redirects normal output with `>`
-- Redirects errors with `2>`
+- Redirects error messages with `2>`
 - Runs the audit modules in one grouped block
 - Saves a final summary
+
+The normal audit results are written to the `.txt` report. Controller messages with the `ERROR` level are written to standard error and therefore go to the separate `.log` error file. When all supplied paths are valid and readable, the error log may be empty; that means the run did not produce an error message.
 
 Generated files look like this:
 

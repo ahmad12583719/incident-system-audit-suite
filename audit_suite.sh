@@ -7,7 +7,11 @@ LOG_FILE="/var/log/syslog"
 REPORT_DIR="$SCRIPT_DIR/reports"
 
 log_message() {
-    echo "[$1] $2"
+    if [ "$1" = "ERROR" ]; then
+        echo "[$1] $2" >&2
+    else
+        echo "[$1] $2"
+    fi
 }
 
 check_file() {
