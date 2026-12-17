@@ -212,21 +212,12 @@ Example:
 The file checker:
 
 - Checks the target with `-d`
-- Checks a small baseline list of common project files: `README.md` and `.gitignore`
 - Scans for common Python, JavaScript, web, configuration, log, JSON, YAML, and archive file types
-- Uses a `for` loop to compare expected files with actual files
+- Uses a `for` loop to scan each wildcard pattern
 - Uses wildcards such as `*.exe` and `*.bat`
 - Checks read, write, and execute permissions with `-r`, `-w`, and `-x`
 
-The baseline expected-file list is intentionally small:
-
-```bash
-expected_files=("README.md" ".gitignore")
-```
-
-These names are reported as present or missing. They are not mandatory for every type of directory. The module also scans common patterns such as `*.py`, `*.html`, `*.conf`, `*.log`, `*.tar.gz`, and `*.zip`. This allows one module to inspect Python projects, web projects, and general folders without pretending that every project has the same required files.
-
-For a stricter application-specific audit, edit the `expected_files` array in `modules/module_file_checker.sh`. The rest of the module does not need to change.
+The module intentionally does not require specific filenames. It only scans common patterns such as `*.py`, `*.html`, `*.conf`, `*.log`, `*.tar.gz`, and `*.zip`. This allows one module to inspect Python projects, web projects, and general folders without pretending that every project has the same required files.
 
 Example:
 
@@ -344,7 +335,7 @@ The project intentionally demonstrates core shell scripting concepts:
 
 - Variables: `$TARGET_DIR`, `$LOG_FILE`, `$1`, `$2`, `$?`
 - Local variables: `local variable_name` inside functions
-- Arrays: expected filenames in Module 2
+- Arrays: wildcard patterns in Module 2
 - Functions: each module exposes one main function
 - `source`: loads module files into the main script
 - Arguments: `$0`, `$1`, `$2`, `$#`, and `$@` concepts
@@ -376,7 +367,7 @@ Review reports before sharing them because logs may contain usernames, IP addres
 chmod +x audit_suite.sh modules/*.sh
 ```
 
-**The log path is missing or unreadable:** Start the interactive menu and enter a readable log path when prompted, choose `C` to change it later, or provide a custom path on the CLI. You can list readable choices with `find /var/log -maxdepth 1 -type f -readable | head -n 1`.
+**The log path is missing or unreadable:** Start the interactive menu and enter a readable log path when prompted, or provide a custom path on the CLI. You can list readable choices with `find /var/log -maxdepth 1 -type f -readable | head -n 1`.
 
 **A log cannot be read:** Confirm the file exists and that your user has read permission. Use `ls -l /path/to/log` to inspect permissions.
 

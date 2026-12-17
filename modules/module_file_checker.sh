@@ -3,11 +3,7 @@
 
 run_file_checker() {
     local target_dir="$1"
-    # These are common baseline files, not mandatory files for every project.
-    # Add application-specific names here when a stricter checklist is needed.
-    local expected_files=("README.md" ".gitignore")
     local common_patterns=("*.py" "*.js" "*.html" "*.php" "*.conf" "*.yaml" "*.yml" "*.json" "*.log" "*.tar.gz" "*.zip")
-    local expected_file
     local pattern
     local item
     local permissions
@@ -19,16 +15,6 @@ run_file_checker() {
         return 1
     fi
 
-    echo "Expected files:"
-    for expected_file in "${expected_files[@]}"; do
-        if [ -f "$target_dir/$expected_file" ]; then
-            echo "[PRESENT] $expected_file"
-        else
-            echo "[MISSING] $expected_file"
-        fi
-    done
-
-    echo
     echo "Common project file types detected:"
     for pattern in "${common_patterns[@]}"; do
         pattern_found=0
