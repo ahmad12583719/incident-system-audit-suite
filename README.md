@@ -198,10 +198,11 @@ Debug mode prints commands as Bash executes them. It is useful for understanding
 The log analyzer:
 
 - Checks that the path is a regular readable file with `-f` and `-r`
-- Counts lines using `wc -l`
+- Counts text lines using `wc -l`
+- Explains when the selected file has no text lines, as with a binary log database
 - Counts `ERROR` lines with `grep -c`
 - Counts unauthorized activity with `grep -i -c`
-- Displays recent matching entries with `grep` and `tail`
+- Displays recent matching entries with `grep` and `tail`, or `[NONE]` when there are no matches
 - Finds common full-line entries with `sort | uniq -c | sort -nr | head -n 5`
 
 Example:
@@ -250,6 +251,7 @@ Example:
 The process checker:
 
 - Lists the top five CPU processes with `ps`
+- Formats each process as PID, name, CPU percentage, and memory percentage
 - Searches for zombie state `Z` with `ps aux | awk`
 - Reports information only; it does not stop or change processes
 
@@ -259,7 +261,7 @@ Run it from the menu or directly:
 ./audit_suite.sh --module 4
 ```
 
-The process module is read-only, so it is safe for a classroom demonstration. It only displays information.
+The process module is read-only, so it is safe for a classroom demonstration. It only displays information. Long command-line arguments are intentionally hidden so the result stays readable.
 
 ### Module 5: Report exporter
 

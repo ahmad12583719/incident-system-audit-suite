@@ -6,16 +6,20 @@ run_process_checker() {
 
     module_header "4" "PROCESS AND ZOMBIE CHECKER"
     echo "Top five CPU-consuming processes:"
-    ps -eo pid,%cpu,%mem,cmd --sort=-%cpu | head -n 6
+    echo "PID      NAME                  CPU       MEMORY"
+    ps -eo pid=,comm=,%cpu=,%mem= --sort=-%cpu | head -n 5 | \
+        awk '{printf "%-8s %-21s %6s%%   %6s%%\n", $1, $2, $3, $4}'
 
     echo
     echo "Zombie processes:"
-    zombies=$(ps aux | awk '$8 ~ /Z/ {print $2, $11}')
+    zombies=$(ps aux | awk '$8 ~ /Z/ {print "PID: " $2 "  Name: " $11}')
     if [ -n "$zombies" ]; then
         echo "$zombies"
     else
-        echo "No zombie processes detected."
+        echo "[NONE] No zombie processes detected."
     fi
 
+    echo
+    echo "This module only reads process information. No process is changed or stopped."
     set_module_status 4 "DONE"
 }
