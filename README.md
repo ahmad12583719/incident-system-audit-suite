@@ -20,7 +20,7 @@ incident-system-audit-suite/
 └── reports/                    # Created only when a report is generated
 ```
 
-`audit_suite.sh` is the only file the user runs directly. The five files in `modules/` are loaded with Bash `source` and provide the audit functions. The `reports/` directory is not stored in the repository; Module 5 creates it automatically when needed. Interactive path settings are saved outside the repository under `~/.config/incident-audit-suite/config.conf`.
+`audit_suite.sh` is the only file the user runs directly. The five files in `modules/` are loaded with Bash `source` and provide the audit functions. The `reports/` directory is not stored in the repository; Module 5 creates it automatically when needed. Interactive mode asks for the target directory and readable log file each time. CLI mode accepts both paths directly.
 
 ## Requirements
 
@@ -51,7 +51,7 @@ Confirm the files are present:
 ls -l audit_suite.sh modules/
 ```
 
-The project is now ready to use. No package installation, database, or separate service is required. The first interactive run asks for a target directory and a readable log file, then saves those paths for later runs. The saved configuration belongs to the current user and is not uploaded to GitHub.
+The project is now ready to use. No package installation, database, or separate service is required. Interactive mode asks for the target directory and readable log file at startup.
 
 ## How the program works
 
@@ -60,7 +60,7 @@ The controller performs these steps:
 1. Defines shared helper functions such as file checks, directory checks, headers, status values, and progress messages.
 2. Loads the five modules with `source`.
 3. Uses either the interactive menu or command-line arguments.
-4. Loads saved paths from the user's configuration file, or asks for valid paths on the first interactive run.
+4. Asks for the directory and log path in interactive mode, or reads them from CLI arguments.
 5. Passes the selected directory and log path to the appropriate module.
 6. Handles Ctrl+C with a `SIGINT` trap.
 7. Creates timestamped report files only when reporting is requested.
@@ -85,24 +85,22 @@ Run the program without arguments:
 ./audit_suite.sh
 ```
 
-The controller starts with saved paths when they exist. On the first interactive run, it asks for:
+The program asks for:
 
 ```text
 Target directory: a directory you want to inspect
-Log file:         a readable Linux log file
+Readable log file: a readable Linux log file
 ```
 
-The values are saved in `~/.config/incident-audit-suite/config.conf`. Later interactive runs reuse them without asking again. Use menu option `C` to change and save them. If a saved path is deleted or becomes unreadable, the program asks for a replacement.
+These values are used for the current run. Enter them again the next time you start interactive mode.
 
-To discover a readable log on many Linux systems, run:
+To find a readable log on many Linux systems:
 
 ```bash
 find /var/log -maxdepth 1 -type f -readable | head -n 1
 ```
 
-Common choices include `/var/log/syslog` and `/var/log/auth.log`, but the correct path depends on the Linux distribution.
-
-Interactive menu:
+The interactive menu is:
 
 ```text
 1. Log analyzer
@@ -110,9 +108,7 @@ Interactive menu:
 3. Disk and memory monitor
 4. Process and zombie checker
 5. Report exporter
-A. Run complete audit
-C. Change target paths
-R. Reset module status
+A. Complete audit
 H. Help
 0. Exit
 ```
@@ -131,7 +127,7 @@ Use custom paths:
 ./audit_suite.sh --auto /var/www /var/log/syslog
 ```
 
-The first argument after `--auto` is the target directory. The second is the log file. Explicit command-line paths override saved paths for that run. The program displays progress from `0/5` to `5/5` and then creates the report files.
+The first argument after `--auto` is the target directory. The second is the log file. These paths are used for that run. The program displays progress from `0/5` to `5/5` and then creates the report files.
 
 ### 3. Single-module mode
 
@@ -302,12 +298,6 @@ cd incident-system-audit-suite
 ./audit_suite.sh --auto /var/www /var/log/syslog
 ```
 
-After an interactive run has saved paths, this shorter command also works:
-
-```bash
-./audit_suite.sh --auto
-```
-
 Then inspect the newest report:
 
 ```bash
@@ -346,7 +336,7 @@ cat "$latest_report"
 ./audit_suite.sh
 ```
 
-On the first interactive run, enter the directory and readable log file when asked. The program saves them under `~/.config/incident-audit-suite/config.conf`. Later runs reuse them. Choose `C` to change and save the paths. Then use options `1` through `5` as needed. Choose `A` when a complete report is required.
+Interactive mode asks for the directory and readable log file at startup. Then use options `1` through `5` as needed. Choose `A` when a complete report is required.
 
 ## Shell concepts used
 
