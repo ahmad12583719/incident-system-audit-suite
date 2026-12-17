@@ -26,7 +26,7 @@ incident-system-audit-suite/
 
 - Ubuntu, Kali Linux, or another Linux distribution
 - Bash 4 or newer
-- Standard utilities normally included with Linux: `cat`, `grep`, `awk`, `sed`, `cut`, `sort`, `uniq`, `wc`, `head`, `tail`, `tr`, `find`, `ps`, `pgrep`, `kill`, `df`, `free`, `sleep`, and `date`
+- Standard utilities normally included with Linux: `cat`, `grep`, `awk`, `sed`, `cut`, `sort`, `uniq`, `wc`, `head`, `tail`, `tr`, `find`, `ps`, `df`, `free`, and `date`
 - Read permission for log files and directories being inspected
 - Write permission in the project directory for report generation
 
@@ -234,7 +234,7 @@ The resource monitor:
 - Removes the percent sign with `sed`
 - Compares the value against an 80 percent threshold using `-gt`
 - Displays memory information with `free -m`
-- Repeats samples with a `while` loop and `sleep`
+- Takes one simple snapshot for the selected directory
 
 Example:
 
@@ -248,9 +248,7 @@ The process checker:
 
 - Lists the top five CPU processes with `ps`
 - Searches for zombie state `Z` with `ps aux | awk`
-- Searches for process names with `pgrep`
-- Checks command success using `$?`
-- Sends `kill` only after the user confirms with `y`
+- Reports information only; it does not stop or change processes
 
 Run it from the menu or directly:
 
@@ -258,7 +256,7 @@ Run it from the menu or directly:
 ./audit_suite.sh --module 4
 ```
 
-Do not terminate processes unless you understand their purpose and have authorization.
+The process module is read-only, so it is safe for a classroom demonstration. It only displays information.
 
 ### Module 5: Report exporter
 
@@ -346,7 +344,7 @@ The project intentionally demonstrates core shell scripting concepts:
 - File checks: `-f`, `-d`, `-r`, `-w`, `-x`
 - String checks: `-n` and `-z`
 - Numeric checks: `-gt`, `-le`, and related operators
-- Loops: `for` and `while`
+- Loops: `for`
 - Wildcards: `*`, `*.exe`, and `*.bat`
 - Exit status: `$?`
 - Redirection: `>`, `>>`, `2>`, and `2>&1`
@@ -357,7 +355,7 @@ The project intentionally demonstrates core shell scripting concepts:
 
 Use the suite only on systems and files you are authorized to inspect. Some system logs require `sudo` to read, but it is better to grant the minimum required access than to run the entire application as root.
 
-The process module is primarily informational. Process termination is never automatic; it requires a process search, a confirmation prompt, and a successful `kill` command.
+The process module is informational only. It does not terminate or modify processes.
 
 Review reports before sharing them because logs may contain usernames, IP addresses, paths, or other sensitive operational information.
 

@@ -58,7 +58,7 @@ run_complete_audit() {
     echo "Audit progress: 1/5 modules completed"
     run_file_checker "$TARGET_DIR"
     echo "Audit progress: 2/5 modules completed"
-    run_resource_monitor "$TARGET_DIR" 1
+    run_resource_monitor "$TARGET_DIR"
     echo "Audit progress: 3/5 modules completed"
     run_process_checker
     echo "Audit progress: 4/5 modules completed"
@@ -94,8 +94,6 @@ get_interactive_paths() {
 
 interactive_menu() {
     local choice
-    local samples
-    local process_name
 
     show_banner
     if ! get_interactive_paths; then
@@ -118,14 +116,8 @@ interactive_menu() {
         case "$choice" in
             1) run_log_analyzer "$LOG_FILE" ;;
             2) run_file_checker "$TARGET_DIR" ;;
-            3)
-                read -r -p "Number of samples [2]: " samples
-                run_resource_monitor "$TARGET_DIR" "${samples:-2}"
-                ;;
-            4)
-                read -r -p "Process name, or press Enter to skip: " process_name
-                run_process_checker "$process_name"
-                ;;
+            3) run_resource_monitor "$TARGET_DIR" ;;
+            4) run_process_checker ;;
             5) run_report_exporter "$TARGET_DIR" "$LOG_FILE" "$REPORT_DIR" ;;
             A|a) run_complete_audit ;;
             H|h) show_help ;;
@@ -171,7 +163,7 @@ main() {
             case "${2:-}" in
                 1) run_log_analyzer "$LOG_FILE" ;;
                 2) run_file_checker "$TARGET_DIR" ;;
-                3) run_resource_monitor "$TARGET_DIR" 2 ;;
+                3) run_resource_monitor "$TARGET_DIR" ;;
                 4) run_process_checker ;;
                 5) run_report_exporter "$TARGET_DIR" "$LOG_FILE" "$REPORT_DIR" ;;
                 *) echo "Choose a module number from 1 to 5."; return 1 ;;
