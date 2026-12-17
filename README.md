@@ -109,9 +109,12 @@ The interactive menu is:
 4. Process and zombie checker
 5. Report exporter
 A. Complete audit
+G. Operations guide
 H. Help
 0. Exit
 ```
+
+After choosing an operation, press Enter when prompted to return to the menu. First-time users can choose `G` for a short guide explaining the target directory, log-file path, and common commands.
 
 ### 2. Complete audit mode
 
@@ -327,7 +330,7 @@ cat "$latest_report"
 ./audit_suite.sh
 ```
 
-Interactive mode asks for the directory and readable log file at startup. Then use options `1` through `5` as needed. Choose `A` when a complete report is required.
+Interactive mode asks for the target directory and readable log file at startup. Then use options `1` through `5` as needed. Choose `G` for the operations guide, `H` for short help, or `A` when a complete report is required. After each operation, press Enter to return to the menu.
 
 ## Shell concepts used
 

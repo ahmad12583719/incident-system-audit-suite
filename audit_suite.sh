@@ -78,6 +78,20 @@ show_help() {
     echo "Modules: 1=logs  2=files  3=resources  4=processes  5=report"
 }
 
+show_operations_guide() {
+    echo
+    echo "OPERATIONS GUIDE"
+    echo "1. Target directory: enter the folder you want to inspect."
+    echo "   Examples: /var/www, /home/user/project, or the project folder."
+    echo "2. Log file: enter a readable log file when prompted."
+    echo "   Find one with: find /var/log -maxdepth 1 -type f -readable | head -n 1"
+    echo "3. Choose 1-5 for one module, or A for a complete audit."
+    echo "4. After an operation, press Enter to return to this menu."
+    echo "5. Choose 0 when you want to exit."
+    echo
+    echo "The suite reads information only, except that Module 5 creates reports/."
+}
+
 get_interactive_paths() {
     local answer
 
@@ -109,6 +123,7 @@ interactive_menu() {
         echo "4. Process and zombie checker"
         echo "5. Report exporter"
         echo "A. Complete audit"
+        echo "G. Operations guide"
         echo "H. Help"
         echo "0. Exit"
         read -r -p "Choose an option: " choice
@@ -120,6 +135,7 @@ interactive_menu() {
             4) run_process_checker ;;
             5) run_report_exporter "$TARGET_DIR" "$LOG_FILE" "$REPORT_DIR" ;;
             A|a) run_complete_audit ;;
+            G|g) show_operations_guide ;;
             H|h) show_help ;;
             0) echo "Exiting safely."; return 0 ;;
             *) log_message "WARN" "Invalid choice." ;;
@@ -143,10 +159,7 @@ source "$SCRIPT_DIR/modules/module_process_checker.sh"
 source "$SCRIPT_DIR/modules/module_report_exporter.sh"
 
 main() {
-    local debug=0
-
     if [ "${1:-}" = "--debug" ]; then
-        debug=1
         shift
         set -x
     fi
